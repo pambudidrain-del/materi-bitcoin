@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siklus Bitcoin — Halving I sampai Proyeksi Siklus 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0D12;
+    --bg-alt:#0D1119;
+    --surface:#131826;
+    --surface-2:#1B2233;
+    --line:#262D3F;
+    --line-soft:#1C2331;
+    --text:#EDEBE4;
+    --text-dim:#9099AD;
+    --text-faint:#5C6478;
+    --btc:#F7931A;
+    --btc-dim:#8A5A24;
+    --teal:#4FD1C5;
+    --rose:#F2637A;
+    --warn:#E8B84F;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+    --font-body:'Inter',sans-serif;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;} }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    font-size:16px;
+  }
+  a{color:var(--btc);}
+  ::selection{background:var(--btc);color:#0A0D12;}
+
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+
+  /* ---------- NAV ---------- */
+  header.topnav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,13,18,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .topnav .wrap{display:flex; align-items:center; justify-content:space-between; height:56px; max-width:1080px;}
+  .brand{font-family:var(--font-mono); font-size:13px; letter-spacing:0.08em; color:var(--text-dim); display:flex; align-items:center; gap:8px;}
+  .brand .dot{width:8px;height:8px;border-radius:2px;background:var(--btc); display:inline-block;}
+  nav.links{display:flex; gap:20px; font-family:var(--font-mono); font-size:12.5px;}
+  nav.links a{color:var(--text-dim); text-decoration:none; letter-spacing:0.02em;}
+  nav.links a:hover{color:var(--text);}
+  @media (max-width:720px){ nav.links{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{padding:76px 0 56px; max-width:1080px; margin:0 auto; padding-left:24px; padding-right:24px;}
+  .eyebrow{font-family:var(--font-mono); font-size:12.5px; color:var(--btc); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:18px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--btc); display:inline-block;}
+  h1{font-family:var(--font-display); font-size:clamp(30px,5vw,50px); font-weight:700; line-height:1.08; margin:0 0 20px; max-width:780px;}
+  .hero-sub{color:var(--text-dim); max-width:600px; font-size:16px; margin-bottom:44px;}
+
+  .position-panel{
+    border:1px solid var(--line); background:var(--surface);
+    border-radius:10px; padding:28px 28px 24px;
+    display:grid; grid-template-columns:1fr 1fr; gap:0;
+  }
+  @media (max-width:640px){ .position-panel{grid-template-columns:1fr;} }
+  .pos-stat{padding:6px 24px 6px 0; border-right:1px solid var(--line);}
+  .pos-stat:last-child{border-right:none; padding-left:24px; padding-right:0;}
+  @media (max-width:640px){ .pos-stat{border-right:none !important; border-bottom:1px solid var(--line); padding:16px 0 !important;} .pos-stat:last-child{border-bottom:none;} }
+  .pos-label{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;}
+  .pos-num{font-family:var(--font-mono); font-size:44px; font-weight:600; color:var(--btc); line-height:1;}
+  .pos-num small{font-size:16px; color:var(--text-dim); font-weight:400; margin-left:6px;}
+  .pos-desc{color:var(--text-dim); font-size:13.5px; margin-top:8px;}
+
+  .track{margin-top:26px; padding-top:22px; border-top:1px solid var(--line);}
+  .track-labels{display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); margin-bottom:8px;}
+  .track-bar{position:relative; height:6px; background:var(--surface-2); border-radius:3px; overflow:visible;}
+  .track-fill{position:absolute; left:0; top:0; height:100%; background:linear-gradient(90deg,var(--rose),var(--btc)); border-radius:3px; width:34%;}
+  .track-marker{position:absolute; top:50%; left:34%; transform:translate(-50%,-50%); width:14px; height:14px; border-radius:50%; background:var(--btc); border:3px solid var(--bg); box-shadow:0 0 0 2px var(--btc);}
+  .track-marker::after{content:"hari ini"; position:absolute; top:-26px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim); white-space:nowrap;}
+  .track-zone{position:absolute; top:0; height:100%; background:rgba(242,99,122,0.12); border-radius:3px;}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:64px 0; border-top:1px solid var(--line-soft);}
+  .sec-head{margin-bottom:36px; max-width:680px;}
+  .sec-num{font-family:var(--font-mono); font-size:12px; color:var(--text-faint); letter-spacing:0.1em; margin-bottom:10px;}
+  h2{font-family:var(--font-display); font-size:clamp(22px,3.4vw,30px); font-weight:600; margin:0 0 12px;}
+  .sec-desc{color:var(--text-dim); font-size:15px;}
+  p{color:var(--text-dim); font-size:15.5px;}
+  .lede{color:var(--text); font-size:16px;}
+
+  /* ---------- TABLE ---------- */
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:8px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; min-width:640px;}
+  thead th{font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-faint); text-align:left; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface);}
+  tbody td{padding:13px 16px; border-bottom:1px solid var(--line-soft); color:var(--text-dim); font-family:var(--font-mono); font-size:13px;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody td:first-child{color:var(--text); font-family:var(--font-body); font-weight:500;}
+  tbody tr:hover{background:var(--surface);}
+  .tag-btc{color:var(--btc); font-weight:600;}
+  .tag-proj{color:var(--text-faint); font-style:italic;}
+
+  /* ---------- SPINE / TIMELINE ---------- */
+  .spine{position:relative; padding-left:34px;}
+  .spine::before{content:""; position:absolute; left:9px; top:6px; bottom:6px; width:1px; background:linear-gradient(var(--line) 60%, var(--line-soft));}
+
+  .cycle-block{margin-bottom:8px;}
+  .cycle-label{font-family:var(--font-mono); font-size:12px; color:var(--text-faint); letter-spacing:0.08em; text-transform:uppercase; margin:36px 0 18px -34px; padding-left:34px; position:relative;}
+  .cycle-label.future{color:var(--text-faint); opacity:0.85;}
+
+  .node{position:relative; padding-bottom:6px;}
+  .node-marker{position:absolute; left:-34px; top:2px; width:20px; height:20px; display:flex; align-items:center; justify-content:center;}
+  .node-marker .shape{width:11px;height:11px; background:var(--bg); border:2px solid var(--teal); border-radius:50%;}
+  .node.halving .node-marker .shape{border-radius:3px; border-color:var(--btc); width:12px; height:12px; transform:rotate(45deg);}
+  .node.ath .node-marker .shape{border-color:var(--rose);}
+  .node.future .node-marker .shape{border-style:dashed; opacity:0.7;}
+  .node.anomaly .node-marker .shape{border-color:var(--warn); border-style:dotted;}
+
+  .node-card{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 18px; margin-bottom:4px;}
+  .node.future .node-card{background:transparent; border-style:dashed; border-color:var(--line);}
+  .node-top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .node-kind{font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-faint);}
+  .node.halving .node-kind{color:var(--btc);}
+  .node.bottom .node-kind{color:var(--teal);}
+  .node.ath .node-kind{color:var(--rose);}
+  .node-date{font-family:var(--font-mono); font-size:13px; color:var(--text);}
+  .node-price{font-family:var(--font-mono); font-size:20px; font-weight:600; color:var(--text); margin-top:4px;}
+  .node-meta{font-size:13px; color:var(--text-dim); margin-top:4px;}
+
+  .connector{margin:6px 0 6px 2px; padding:6px 0 6px 0px; font-family:var(--font-mono); font-size:12px; color:var(--text-faint); display:flex; align-items:center; gap:8px;}
+  .connector .days{color:var(--text-dim);}
+  .connector.bear .days{color:var(--rose);}
+  .connector.proj .days{color:var(--text-faint); font-style:italic;}
+
+  details.note{margin-top:8px;}
+  details.note summary{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); cursor:pointer; list-style:none;}
+  details.note summary::-webkit-details-marker{display:none;}
+  details.note summary::before{content:"▸ "; color:var(--btc);}
+  details.note[open] summary::before{content:"▾ ";}
+  details.note p{font-size:13px; margin:8px 0 0; color:var(--text-dim); line-height:1.6;}
+
+  .callout{border-left:2px solid var(--warn); background:rgba(232,184,79,0.06); padding:12px 16px; border-radius:0 6px 6px 0; margin:10px 0 4px; font-size:13.5px; color:var(--text-dim);}
+  .callout strong{color:var(--warn); font-weight:600;}
+
+  .today-flag{display:flex; align-items:center; gap:10px; margin:20px 0 20px -34px; padding-left:34px;}
+  .today-flag .shape{position:absolute; left:0;}
+  .today-pill{font-family:var(--font-mono); font-size:11.5px; background:var(--btc); color:#0A0D12; padding:5px 12px; border-radius:20px; font-weight:600; letter-spacing:0.03em; position:relative; left:-34px;}
+
+  /* ---------- STATS ---------- */
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media (max-width:640px){.stat-grid{grid-template-columns:1fr;}}
+  .stat-card{border:1px solid var(--line); border-radius:8px; padding:22px;}
+  .stat-title{font-family:var(--font-mono); font-size:12px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:16px;}
+  .bar-row{display:grid; grid-template-columns:64px 1fr 56px; align-items:center; gap:10px; margin-bottom:12px; font-family:var(--font-mono); font-size:12px;}
+  .bar-row .bar-label{color:var(--text-dim);}
+  .bar-track{height:8px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:4px; background:var(--teal);}
+  .stat-card.halving-ath .bar-fill{background:var(--btc);}
+  .bar-row .bar-val{color:var(--text); text-align:right;}
+
+  /* ---------- RETURNS CHART ---------- */
+  .returns-note{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); margin-bottom:20px;}
+  .returns-chart{display:flex; flex-direction:column; gap:22px;}
+  .returns-cycle{}
+  .returns-cycle-label{font-family:var(--font-mono); font-size:12.5px; color:var(--text); margin-bottom:10px; font-weight:500;}
+  .returns-bar-row{display:grid; grid-template-columns:140px 1fr 90px; align-items:center; gap:10px; margin-bottom:8px;}
+  .returns-bar-row .rlabel{font-family:var(--font-mono); font-size:11px; color:var(--text-faint);}
+  .rtrack{height:10px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
+  .rfill{height:100%; border-radius:4px;}
+  .rfill.bh{background:var(--teal);}
+  .rfill.ha{background:var(--btc);}
+  .rfill.tot{background:var(--rose);}
+  .rval{font-family:var(--font-mono); font-size:12px; color:var(--text); text-align:right;}
+
+  /* ---------- PROJECTION CARDS ---------- */
+  .proj-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:28px;}
+  @media (max-width:640px){.proj-grid{grid-template-columns:1fr;}}
+  .proj-card{border:1px solid var(--line); border-radius:8px; padding:20px;}
+  .proj-card h4{font-family:var(--font-mono); font-size:12.5px; color:var(--text); text-transform:uppercase; letter-spacing:0.04em; margin:0 0 4px;}
+  .proj-card .sub{font-size:12px; color:var(--text-faint); margin-bottom:14px;}
+  .proj-row{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line-soft); font-size:13px;}
+  .proj-row:last-child{border-bottom:none;}
+  .proj-row .k{color:var(--text-dim);}
+  .proj-row .v{font-family:var(--font-mono); color:var(--text);}
+  .converge{border:1px solid var(--btc-dim); background:rgba(247,147,26,0.06); border-radius:8px; padding:18px 20px; font-size:14px; color:var(--text);}
+  .converge strong{color:var(--btc);}
+
+  .phase-list{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0;}
+  .phase-list li{display:grid; grid-template-columns:120px 1fr; gap:16px; padding:16px 0; border-bottom:1px solid var(--line-soft);}
+  .phase-list li:last-child{border-bottom:none;}
+  .phase-when{font-family:var(--font-mono); font-size:12.5px; color:var(--btc);}
+  .phase-what strong{color:var(--text); display:block; margin-bottom:3px; font-size:14px; font-weight:600;}
+  .phase-what span{color:var(--text-dim); font-size:13.5px;}
+
+  /* ---------- Q&A ACCORDION ---------- */
+  .qa{border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .qa-item{border-bottom:1px solid var(--line);}
+  .qa-item:last-child{border-bottom:none;}
+  .qa-item summary{padding:18px 20px; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; font-family:var(--font-display); font-size:15.5px; font-weight:600; color:var(--text);}
+  .qa-item summary::-webkit-details-marker{display:none;}
+  .qa-item summary::after{content:"+"; font-family:var(--font-mono); color:var(--btc); font-size:20px; flex-shrink:0;}
+  .qa-item[open] summary::after{content:"–";}
+  .qa-item .qa-body{padding:0 20px 20px; color:var(--text-dim); font-size:14.5px;}
+
+  /* ---------- CONCLUSION ---------- */
+  .conclusion-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:32px;}
+  @media (max-width:640px){.conclusion-grid{grid-template-columns:1fr;}}
+  .conc-card{border:1px solid var(--line); border-radius:8px; padding:18px 20px;}
+  .conc-card .lbl{font-family:var(--font-mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;}
+  .conc-card .val{font-family:var(--font-mono); font-size:16px; color:var(--btc); font-weight:600; margin-bottom:4px;}
+  .conc-card .d{font-size:12.5px; color:var(--text-dim);}
+
+  .confidence{display:flex; flex-direction:column; gap:0; margin-top:8px;}
+  .conf-item{display:grid; grid-template-columns:22px 1fr; gap:12px; padding:14px 0; border-bottom:1px solid var(--line-soft);}
+  .conf-item:last-child{border-bottom:none;}
+  .conf-num{font-family:var(--font-mono); color:var(--btc); font-size:13px;}
+  .conf-item p{margin:0; font-size:13.5px;}
+
+  .disclaimer{margin-top:36px; padding:20px 22px; border:1px solid var(--line); border-radius:8px; background:var(--surface); font-size:13px; color:var(--text-faint); line-height:1.7;}
+  .disclaimer strong{color:var(--text-dim);}
+
+  footer{padding:40px 0 60px; border-top:1px solid var(--line-soft);}
+  footer .wrap{max-width:1080px;}
+  .ref-list{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); line-height:2; margin-top:14px;}
+  .foot-meta{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); display:flex; justify-content:space-between; margin-top:26px; flex-wrap:wrap; gap:8px;}
+
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity 0.6s ease, transform 0.6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  ::-webkit-scrollbar{height:8px; width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>SIKLUS.BTC / block 1.050.000 est.</div>
+    <nav class="links">
+      <a href="#data-halving">Halving</a>
+      <a href="#garis-waktu">Garis Waktu</a>
+      <a href="#statistik">Statistik</a>
+      <a href="#proyeksi">Proyeksi</a>
+      <a href="#pola">Pola</a>
+      <a href="#kesimpulan">Kesimpulan</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Analisis Siklus Bitcoin · 2012–2029</div>
+  <h1>Empat halving selesai. Satu sedang berjalan. Ke mana siklus kelima menuju?</h1>
+  <p class="hero-sub">Data on-chain dan harga lintas-sumber dari Halving I (2012) sampai proyeksi Halving V (2028), disusun untuk Boss Indra sebagai kerangka waktu — bukan sinyal beli atau jual.</p>
+
+  <div class="position-panel">
+    <div class="pos-stat">
+      <div class="pos-label">Hari sejak ATH Siklus 4</div>
+      <div class="pos-num">273<small>hari</small></div>
+      <div class="pos-desc">ATH terakhir: 6 Oktober 2025 di ≈$126.198. Sejak itu pasar berada di fase koreksi/bear market.</div>
+    </div>
+    <div class="pos-stat">
+      <div class="pos-label">Hari sejak Halving IV</div>
+      <div class="pos-num">807<small>hari</small></div>
+      <div class="pos-desc">Halving IV: 20 April 2024. Halving V diproyeksikan ≈17 April 2028 — masih ≈650 hari lagi.</div>
+    </div>
+  </div>
+
+  <div class="track">
+    <div class="track-labels"><span>ATH · 6 Okt 2025</span><span>6 Jul 2026 (hari ini)</span><span>Proyeksi Bottom · Okt–Des 2026</span></div>
+    <div class="track-bar">
+      <div class="track-zone" style="left:78%; width:22%;"></div>
+      <div class="track-marker"></div>
+    </div>
+  </div>
+</div>
+
+<section id="metodologi">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">00 — Metodologi</div>
+      <h2>Data mana yang dipakai, dan kenapa</h2>
+      <p class="sec-desc">Bitcoin diperdagangkan di banyak bursa dengan harga yang sedikit berbeda — terutama era 2011–2017 sebelum ada indeks harga gabungan yang matang.</p>
+    </div>
+    <details class="note reveal" style="max-width:680px;">
+      <summary>Baca kerangka kerja lengkap</summary>
+      <p>Data halving (block height dan waktu blok) diverifikasi silang terhadap block explorer on-chain, dicatat dalam UTC — ini sumber "resmi" karena berasal langsung dari blockchain. Data harga (bottom, halving, ATH) di-cross-check terhadap 2–3 penyedia data sekaligus; ketika berbeda, laporan ini memakai closing price harian dari penyedia paling konsisten secara historis sebagai angka utama, dengan rentang dari sumber lain dicantumkan sebagai pembanding.</p>
+      <p><strong style="color:var(--text-dim);">Bottom</strong> didefinisikan sebagai titik terendah dari drawdown mayor (&gt;70% dari ATH sebelumnya) yang diikuti pemulihan berkelanjutan. <strong style="color:var(--text-dim);">ATH</strong> adalah harga tertinggi sebelum koreksi mayor berikutnya (&gt;20–30%) yang berkepanjangan. Seluruh selisih hari dihitung sebagai selisih kalender absolut.</p>
+      <p>Estimasi Halving V dihitung dari block height terkini (≈956.800 per awal Juli 2026), sisa ≈93.300 blok menuju block 1.050.000, dan tiga skenario kecepatan blok — bukan tanggal pasti.</p>
+      <p style="color:var(--warn);">Batasan penting: laporan ini hanya memiliki <strong style="color:var(--warn);">n=4 siklus penuh</strong>. Ini sampel yang sangat kecil secara statistik — dibahas lebih lanjut di bagian Kesimpulan.</p>
+    </details>
+  </div>
+</section>
+
+<section id="data-halving">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01 — Data Mentah</div>
+      <h2>Seluruh Halving Bitcoin</h2>
+      <p class="sec-desc">Lima block height, empat sudah terjadi, satu masih estimasi.</p>
+    </div>
+    <div class="tbl-scroll reveal">
+      <table>
+        <thead>
+          <tr><th>Halving</th><th>Block Height</th><th>Tanggal</th><th>Reward</th><th>Harga saat halving</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Halving I</td><td>210.000</td><td>28 Nov 2012</td><td>50 → 25 BTC</td><td>≈$12,38</td></tr>
+          <tr><td>Halving II</td><td>420.000</td><td>9 Jul 2016</td><td>25 → 12,5 BTC</td><td>≈$650,96</td></tr>
+          <tr><td>Halving III</td><td>630.000</td><td>11 Mei 2020</td><td>12,5 → 6,25 BTC</td><td>≈$8.601,80</td></tr>
+          <tr><td>Halving IV</td><td>840.000</td><td>20 Apr 2024</td><td>6,25 → 3,125 BTC</td><td>≈$64.990</td></tr>
+          <tr><td class="tag-proj">Halving V</td><td class="tag-proj">1.050.000</td><td class="tag-proj">Est. 12 Mar – 21 Apr 2028</td><td class="tag-proj">3,125 → 1,5625 BTC</td><td class="tag-proj">belum diproyeksikan</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="note reveal" style="margin-top:14px;">
+      <summary>Kenapa Halving IV tercatat 20 April, bukan 19 April?</summary>
+      <p>Block 840.000 ditambang pukul 00:09:27 UTC pada 20 April 2024. Karena waktu UTC baru masuk tanggal 20 sesaat setelah tengah malam, banyak sumber berbasis zona waktu Amerika/Eropa menyebutnya "19 April" (malam hari waktu setempat). Laporan ini memakai 20 April 2024 karena mengacu pada timestamp UTC blockchain itu sendiri.</p>
+    </details>
+  </div>
+</section>
+
+<section id="garis-waktu">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02 — Rantai Peristiwa</div>
+      <h2>Garis waktu empat siklus, block demi block</h2>
+      <p class="sec-desc">Setiap siklus mengikuti urutan yang sama: Bottom → Halving → ATH → Bear Market → Bottom baru. Ketuk catatan untuk melihat variasi antar-sumber data.</p>
+    </div>
+
+    <div class="spine reveal">
+
+      <div class="cycle-label">Siklus 1 · 2011–2015</div>
+
+      <div class="node bottom">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Bottom</span><span class="node-date">18 Nov 2011</span></div>
+          <div class="node-price">≈$2,10</div>
+          <div class="node-meta">Anjlok dari puncak $29,60–$32 (Jun 2011) akibat peretasan Mt. Gox.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">376 hari →</span></div>
+
+      <div class="node halving">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Halving I · Block 210.000</span><span class="node-date">28 Nov 2012</span></div>
+          <div class="node-price">≈$12,38</div>
+          <div class="node-meta">Reward blok turun dari 50 ke 25 BTC.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">371 hari →</span></div>
+
+      <div class="node ath">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">ATH</span><span class="node-date">4 Des 2013</span></div>
+          <div class="node-price">≈$1.151,17</div>
+          <div class="node-meta">Kenaikan Bottom→ATH terbesar dalam sejarah: +54.717,6%.</div>
+        </div>
+        <details class="note">
+          <summary>Sumber paling bervariasi dalam laporan ini</summary>
+          <p>Mt. Gox mencatat intraday high $1.242 pada 29 November 2013, namun bursa itu belakangan terbukti mengalami manipulasi harga ("Willy Bot"). Data closing gabungan menunjukkan puncak $1.151,17 pada 4 Desember 2013, dengan Bitstamp mencatat kisaran $1.127–$1.163 pada 29–30 November. Jendela puncak siklus: 29 Nov–4 Des 2013.</p>
+        </details>
+      </div>
+      <div class="connector bear"><span>│</span><span class="days">406 hari (bear market) →</span></div>
+
+      <div class="cycle-label">Siklus 2 · 2015–2018</div>
+
+      <div class="node bottom">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Bottom</span><span class="node-date">14 Jan 2015</span></div>
+          <div class="node-price">≈$178,10</div>
+          <div class="node-meta">Pasca-peretasan Bitstamp (hilang 19.000 BTC); level intraday sempat menyentuh $150–172.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">542 hari →</span></div>
+
+      <div class="node halving">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Halving II · Block 420.000</span><span class="node-date">9 Jul 2016</span></div>
+          <div class="node-price">≈$650,96</div>
+          <div class="node-meta">Reward blok turun dari 25 ke 12,5 BTC.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">526 hari →</span></div>
+
+      <div class="node ath">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">ATH</span><span class="node-date">17 Des 2017</span></div>
+          <div class="node-price">≈$19.783,21</div>
+          <div class="node-meta">Didorong euforia ritel global dan larangan ICO oleh Tiongkok.</div>
+        </div>
+      </div>
+      <div class="connector bear"><span>│</span><span class="days">363 hari (bear market) →</span></div>
+
+      <div class="cycle-label">Siklus 3 · 2018–2022</div>
+
+      <div class="node bottom">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Bottom</span><span class="node-date">15 Des 2018</span></div>
+          <div class="node-price">≈$3.236,76</div>
+          <div class="node-meta">Dasar dari "crypto winter" 2018–2019.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">513 hari →</span></div>
+
+      <div class="node halving">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Halving III · Block 630.000</span><span class="node-date">11 Mei 2020</span></div>
+          <div class="node-price">≈$8.601,80</div>
+          <div class="node-meta">Reward blok turun dari 12,5 ke 6,25 BTC, sebulan pasca-crash COVID-19.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">548 hari →</span></div>
+
+      <div class="node ath">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">ATH</span><span class="node-date">10 Nov 2021</span></div>
+          <div class="node-price">≈$68.789</div>
+          <div class="node-meta">Didorong adopsi korporasi (MicroStrategy, Tesla) dan stimulus pandemi.</div>
+        </div>
+      </div>
+      <div class="connector bear"><span>│</span><span class="days">376 hari (bear market) →</span></div>
+
+      <div class="cycle-label">Siklus 4 · 2022–2026 (sedang berjalan)</div>
+
+      <div class="node bottom">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Bottom</span><span class="node-date">21 Nov 2022</span></div>
+          <div class="node-price">≈$15.787,28</div>
+          <div class="node-meta">Empat hari setelah kebangkrutan FTX diumumkan.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">516 hari →</span></div>
+
+      <div class="node anomaly">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Anomali · ATH interim</span><span class="node-date">12 Mar 2024</span></div>
+          <div class="node-price">≈$73.800</div>
+          <div class="node-meta">39 hari <em>sebelum</em> halving — pertama kalinya dalam sejarah, didorong arus masuk ETF spot AS.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">39 hari →</span></div>
+
+      <div class="node halving">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Halving IV · Block 840.000</span><span class="node-date">20 Apr 2024</span></div>
+          <div class="node-price">≈$64.990</div>
+          <div class="node-meta">Blok dengan fee tertinggi dalam sejarah (≈37,6 BTC) — bertepatan dengan peluncuran protokol Runes.</div>
+        </div>
+      </div>
+      <div class="connector"><span>│</span><span class="days">534 hari →</span></div>
+
+      <div class="node ath">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">ATH</span><span class="node-date">6 Okt 2025</span></div>
+          <div class="node-price">≈$126.198</div>
+          <div class="node-meta">Kenaikan Halving→ATH terkecil dalam sejarah: hanya +94,2% — pola diminishing returns.</div>
+        </div>
+      </div>
+
+      <div class="today-flag"><span class="today-pill">● Hari ini — 6 Jul 2026 · hari ke-273 pasca-ATH</span></div>
+
+      <div class="connector bear proj"><span>│</span><span class="days">berlangsung — proyeksi berakhir Okt–Des 2026 →</span></div>
+
+      <div class="cycle-label future">Siklus 5 · 2026–2029 (proyeksi)</div>
+
+      <div class="node bottom future">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Bottom (proyeksi)</span><span class="node-date">Okt–Des 2026</span></div>
+          <div class="node-meta">Dua metode perhitungan independen berkonvergensi di jendela ini — lihat bagian Proyeksi.</div>
+        </div>
+      </div>
+      <div class="connector proj"><span>│</span><span class="days">≈487–515 hari (proyeksi) →</span></div>
+
+      <div class="node halving future">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">Halving V · Block 1.050.000 (proyeksi)</span><span class="node-date">Mar–Apr 2028</span></div>
+          <div class="node-meta">Titik tengah estimasi ≈17 April 2028.</div>
+        </div>
+      </div>
+      <div class="connector proj"><span>│</span><span class="days">≈495–530 hari (proyeksi) →</span></div>
+
+      <div class="node ath future">
+        <div class="node-marker"><span class="shape"></span></div>
+        <div class="node-card">
+          <div class="node-top"><span class="node-kind">ATH (proyeksi)</span><span class="node-date">Apr–Okt 2029</span></div>
+          <div class="node-meta">Konsentrasi tertinggi: Agustus–Oktober 2029.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="statistik">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03 — Statistik</div>
+      <h2>Dua durasi yang ternyata berdekatan</h2>
+      <p class="sec-desc">Rata-rata dan median dari Bottom→Halving hampir sama dengan Halving→ATH — dari n=4 siklus.</p>
+    </div>
+
+    <div class="stat-grid reveal">
+      <div class="stat-card">
+        <div class="stat-title">Bottom → Halving</div>
+        <div class="bar-row"><span class="bar-label">Rata-rata</span><div class="bar-track"><div class="bar-fill" style="width:89.8%"></div></div><span class="bar-val">486,8 hr</span></div>
+        <div class="bar-row"><span class="bar-label">Median</span><div class="bar-track"><div class="bar-fill" style="width:94.9%"></div></div><span class="bar-val">514,5 hr</span></div>
+        <div class="bar-row"><span class="bar-label">Minimum</span><div class="bar-track"><div class="bar-fill" style="width:69.4%"></div></div><span class="bar-val">376 hr</span></div>
+        <div class="bar-row"><span class="bar-label">Maksimum</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">542 hr</span></div>
+      </div>
+      <div class="stat-card halving-ath">
+        <div class="stat-title">Halving → ATH</div>
+        <div class="bar-row"><span class="bar-label">Rata-rata</span><div class="bar-track"><div class="bar-fill" style="width:90.3%"></div></div><span class="bar-val">494,8 hr</span></div>
+        <div class="bar-row"><span class="bar-label">Median</span><div class="bar-track"><div class="bar-fill" style="width:96.7%"></div></div><span class="bar-val">530,0 hr</span></div>
+        <div class="bar-row"><span class="bar-label">Minimum</span><div class="bar-track"><div class="bar-fill" style="width:67.7%"></div></div><span class="bar-val">371 hr</span></div>
+        <div class="bar-row"><span class="bar-label">Maksimum</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">548 hr</span></div>
+      </div>
+    </div>
+    <p class="reveal" style="margin-top:20px; font-size:14px;">Rata-rata (486,8 vs 494,8 hari) dan median (514,5 vs 530,0 hari) berdekatan — mengindikasikan jarak Bottom→Halving kurang lebih setara dengan jarak Halving→ATH. Dengan n=4, ini pengamatan, bukan hukum.</p>
+  </div>
+</section>
+
+<section id="persentase">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04 — Diminishing Returns</div>
+      <h2>Kenaikan persentase makin mengecil tiap siklus</h2>
+      <p class="sec-desc">Skala logaritmik — perhatikan urutan antar-siklus, bukan hanya panjang batang.</p>
+    </div>
+    <div class="returns-note reveal">skala: logaritmik, karena rentang nilai dari 94,2% sampai 54.717,6%</div>
+
+    <div class="returns-chart reveal">
+      <div class="returns-cycle">
+        <div class="returns-cycle-label">Siklus 1 · 2011→2012→2013</div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→Halving</span><div class="rtrack"><div class="rfill bh" style="width:56%"></div></div><span class="rval">+489,5%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Halving→ATH</span><div class="rtrack"><div class="rfill ha" style="width:84%"></div></div><span class="rval">+9.198,6%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→ATH (total)</span><div class="rtrack"><div class="rfill tot" style="width:100%"></div></div><span class="rval">+54.717,6%</span></div>
+      </div>
+      <div class="returns-cycle">
+        <div class="returns-cycle-label">Siklus 2 · 2015→2016→2017</div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→Halving</span><div class="rtrack"><div class="rfill bh" style="width:49%"></div></div><span class="rval">+265,5%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Halving→ATH</span><div class="rtrack"><div class="rfill ha" style="width:70%"></div></div><span class="rval">+2.939,1%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→ATH (total)</span><div class="rtrack"><div class="rfill tot" style="width:84%"></div></div><span class="rval">+11.007,9%</span></div>
+      </div>
+      <div class="returns-cycle">
+        <div class="returns-cycle-label">Siklus 3 · 2018→2020→2021</div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→Halving</span><div class="rtrack"><div class="rfill bh" style="width:43%"></div></div><span class="rval">+165,8%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Halving→ATH</span><div class="rtrack"><div class="rfill ha" style="width:58%"></div></div><span class="rval">+699,7%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→ATH (total)</span><div class="rtrack"><div class="rfill tot" style="width:69%"></div></div><span class="rval">+2.025,2%</span></div>
+      </div>
+      <div class="returns-cycle">
+        <div class="returns-cycle-label">Siklus 4 · 2022→2024→2025</div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→Halving</span><div class="rtrack"><div class="rfill bh" style="width:46%"></div></div><span class="rval">+311,7%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Halving→ATH</span><div class="rtrack"><div class="rfill ha" style="width:38%"></div></div><span class="rval">+94,2%</span></div>
+        <div class="returns-bar-row"><span class="rlabel">Bottom→ATH (total)</span><div class="rtrack"><div class="rfill tot" style="width:53%"></div></div><span class="rval">+699,4%</span></div>
+      </div>
+    </div>
+    <p class="reveal" style="margin-top:22px; font-size:14px;">Halving→ATH turun dari +9.198,6% (Siklus 1) menjadi +94,2% (Siklus 4) — lebih dari 97 kali lipat sepanjang 4 siklus. Ini konsekuensi matematis wajar dari basis harga yang makin besar: persentase besar jauh lebih mudah dicapai saat harga $12 dibanding saat harga $65.000.</p>
+  </div>
+</section>
+
+<section id="proyeksi">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">05 — Proyeksi</div>
+      <h2>Ke mana Siklus 5 kemungkinan menuju</h2>
+      <p class="sec-desc">Murni berbasis pola waktu (timing) historis — bukan proyeksi harga.</p>
+    </div>
+
+    <h4 style="font-family:var(--font-mono); font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px;" class="reveal">Proyeksi Bottom berikutnya — dua metode independen</h4>
+    <div class="proj-grid reveal">
+      <div class="proj-card">
+        <h4>Metode A</h4>
+        <div class="sub">Mundur dari estimasi Halving V, pakai rata-rata historis Bottom→Halving</div>
+        <div class="proj-row"><span class="k">Rata-rata (486,8 hr)</span><span class="v">≈18 Des 2026</span></div>
+        <div class="proj-row"><span class="k">Median (514,5 hr)</span><span class="v">≈20 Nov 2026</span></div>
+        <div class="proj-row"><span class="k">Skenario terpanjang</span><span class="v">≈23 Okt 2026</span></div>
+        <div class="proj-row"><span class="k">Skenario bottom telat</span><span class="v">≈7 Apr 2027</span></div>
+      </div>
+      <div class="proj-card">
+        <h4>Metode B</h4>
+        <div class="sub">Maju dari ATH Siklus 4 (6 Okt 2025), pakai rata-rata durasi bear market historis</div>
+        <div class="proj-row"><span class="k">Rata-rata (381,7 hr)</span><span class="v">≈22 Okt 2026</span></div>
+        <div class="proj-row"><span class="k">Median (376 hr)</span><span class="v">≈17 Okt 2026</span></div>
+        <div class="proj-row"><span class="k">Minimum historis</span><span class="v">≈4 Okt 2026</span></div>
+        <div class="proj-row"><span class="k">Maksimum historis</span><span class="v">≈16 Nov 2026</span></div>
+      </div>
+    </div>
+    <div class="converge reveal" style="margin-bottom:40px;">Kedua metode berkonvergensi di rentang yang sama: <strong>Oktober–Desember 2026</strong>, dengan titik konsentrasi terkuat di <strong>Oktober–November 2026</strong>.</div>
+
+    <h4 style="font-family:var(--font-mono); font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px;" class="reveal">Proyeksi ATH Siklus 5</h4>
+    <div class="tbl-scroll reveal" style="margin-bottom:40px;">
+      <table>
+        <thead><tr><th>Basis statistik</th><th>Proyeksi ATH</th></tr></thead>
+        <tbody>
+          <tr><td>Rata-rata (494,8 hari)</td><td>≈24 Agustus 2029</td></tr>
+          <tr><td>Median (530 hari)</td><td>≈29 September 2029</td></tr>
+          <tr><td>Skenario tercepat (371 hari)</td><td>≈23 April 2029</td></tr>
+          <tr><td>Skenario terpanjang (548 hari)</td><td>≈17 Oktober 2029</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal" style="margin-bottom:40px;">Rentang konsolidasi: <span class="lede">April 2029 – Oktober 2029</span>, konsentrasi tertinggi di kuartal ketiga-keempat 2029 (Agustus–Oktober).</p>
+
+    <h4 style="font-family:var(--font-mono); font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;" class="reveal">Empat fase siklus mendatang</h4>
+    <ul class="phase-list reveal">
+      <li>
+        <span class="phase-when">Akhir 2026 – 2027</span>
+        <div class="phase-what"><strong>Akumulasi / awal bull market</strong><span>Secara historis dimulai dari titik bottom itu sendiri, bukan menunggu halving — higher-low pattern biasanya sudah terbentuk beberapa bulan sebelumnya.</span></div>
+      </li>
+      <li>
+        <span class="phase-when">2028</span>
+        <div class="phase-what"><strong>Akselerasi (markup phase)</strong><span>Historisnya terjadi mendekati dan setelah halving.</span></div>
+      </li>
+      <li>
+        <span class="phase-when">Paruh pertama 2029</span>
+        <div class="phase-what"><strong>Fase distribusi</strong><span>Penurunan momentum, volatilitas naik, divergensi bearish — biasanya 2–4 bulan sebelum puncak siklus. Ini generalisasi kualitatif, bukan hitungan hari presisi.</span></div>
+      </li>
+      <li>
+        <span class="phase-when">Paruh kedua 2029</span>
+        <div class="phase-what"><strong>Bear market berikutnya</strong><span>Secara definisi dimulai tepat pada tanggal ATH tercapai — titik balik dari tren naik ke turun.</span></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="pola">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">06 — Pola & Anomali</div>
+      <h2>Enam pertanyaan tentang pola siklus</h2>
+    </div>
+    <div class="qa reveal">
+      <details class="qa-item" open>
+        <summary>Apakah ATH selalu terjadi setelah Halving?</summary>
+        <div class="qa-body">Untuk keempat siklus historis, ya — ATH final selalu tercatat 371–548 hari setelah halving. Tapi Siklus 4 menunjukkan penyimpangan pertama: ATH interim tercipta 39 hari <em>sebelum</em> Halving IV ($73.800, 12 Maret 2024), didorong arus masuk ETF spot AS. Modal institusional bisa mengubah struktur klasik "akumulasi sebelum halving, breakout sesudahnya".</div>
+      </details>
+      <details class="qa-item">
+        <summary>Apakah Bottom selalu terjadi sebelum Halving?</summary>
+        <div class="qa-body">Ya, tanpa pengecualian di keempat siklus — 376–542 hari sebelum halving berikutnya. Ini mengindikasikan pasar sudah menyelesaikan fase capitulation dan memasuki re-akumulasi jauh sebelum halving terjadi. Halving bukan pemicu awal pemulihan, melainkan katalis di tengah proses yang sudah berjalan.</div>
+      </details>
+      <details class="qa-item">
+        <summary>Apakah ada pola waktu yang konsisten?</summary>
+        <div class="qa-body">Cukup konsisten namun tidak presisi. Rata-rata Bottom→Halving (486,8 hari) dan Halving→ATH (494,8 hari) berdekatan, dan tiga siklus terakhir menunjukkan variasi jauh lebih sempit (513–548 hari) dibanding Siklus 1 yang jauh lebih pendek (371–376 hari) — pola mulai "menstabilkan diri" setelah siklus pertama yang masih sangat spekulatif.</div>
+      </details>
+      <details class="qa-item">
+        <summary>Apakah siklus makin memanjang tiap kali?</summary>
+        <div class="qa-body">Sebagian benar. Durasi Halving→ATH: 371 → 526 → 548 → 534 hari — lompatan besar dari Siklus 1 ke 2, lalu relatif plateau di 2–4 (526–548 hari). Pola serupa untuk Bottom→Halving. Kesimpulannya: pemanjangan siklus tampak terjadi sekali akibat pematangan pasar awal, bukan tren memanjang berkelanjutan.</div>
+      </details>
+      <details class="qa-item">
+        <summary>Anomali apa saja yang tercatat?</summary>
+        <div class="qa-body">ATH interim pra-halving di Siklus 4; penurunan drastis rate-of-return (dari +9.198,6% ke +94,2%); volatilitas pasca-ATH yang mengecil pasca-persetujuan ETF; dan durasi bear market yang justru relatif stabil di 363–406 hari untuk ketiga transisi yang sudah selesai — salah satu metrik paling konsisten dalam seluruh dataset.</div>
+      </details>
+      <details class="qa-item">
+        <summary>Faktor makro apa yang membedakan tiap siklus?</summary>
+        <div class="qa-body">Siklus 1: peretasan Mt. Gox, likuiditas sangat rendah. Siklus 2: crackdown ICO Tiongkok, futures CME. Siklus 3: stimulus pandemi, adopsi korporasi, kenaikan suku bunga agresif The Fed yang memicu crash. Siklus 4: persetujuan ETF spot AS, pemilu AS 2024, berakhirnya quantitative tightening. Pola umum: tiap siklus dibentuk kombinasi siklus likuiditas moneter global, peristiwa idiosinkratik kripto, dan perubahan struktural adopsi.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="kesimpulan">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">07 — Kesimpulan</div>
+      <h2>Ringkasan estimasi dan tingkat keyakinan</h2>
+    </div>
+
+    <div class="conclusion-grid reveal">
+      <div class="conc-card">
+        <div class="lbl">Halving V</div>
+        <div class="val">Maret–April 2028</div>
+        <div class="d">Titik tengah estimasi ≈17 April 2028</div>
+      </div>
+      <div class="conc-card">
+        <div class="lbl">Bottom berikutnya</div>
+        <div class="val">Okt–Des 2026</div>
+        <div class="d">Dua metode independen saling mengonfirmasi</div>
+      </div>
+      <div class="conc-card">
+        <div class="lbl">ATH Siklus 5</div>
+        <div class="val">Apr–Okt 2029</div>
+        <div class="d">Konsentrasi tertinggi Agustus–Oktober 2029</div>
+      </div>
+      <div class="conc-card">
+        <div class="lbl">Posisi saat ini</div>
+        <div class="val">Bear market</div>
+        <div class="d">Hari ke-273 pasca-ATH, mendekati jendela proyeksi bottom</div>
+      </div>
+    </div>
+
+    <p class="lede reveal">Tingkat keyakinan terhadap proyeksi di atas tergolong <strong style="color:var(--text);">moderat, bukan tinggi</strong>:</p>
+    <div class="confidence reveal">
+      <div class="conf-item"><span class="conf-num">01</span><p>Sampel data historis hanya n=4 siklus penuh — ukuran sampel sangat kecil untuk kesimpulan yang kokoh. Rata-rata dan median rentan bergeser signifikan jika satu siklus berperilaku di luar pola, seperti Siklus 4 dengan ATH pra-halving-nya.</p></div>
+      <div class="conf-item"><span class="conf-num">02</span><p>Ada bukti pematangan pasar (diminishing returns, volatilitas mengecil, masuknya institusi) yang berpotensi membuat pola 4 siklus sebelumnya kurang relevan untuk siklus mendatang — sebagian analis bahkan mempertanyakan apakah "siklus 4 tahun" klasik masih berlaku pasca-ETF.</p></div>
+      <div class="conf-item"><span class="conf-num">03</span><p>Proyeksi bottom (Okt–Des 2026) punya keyakinan relatif lebih tinggi karena didukung dua metode perhitungan independen yang berkonvergensi pada rentang sama.</p></div>
+      <div class="conf-item"><span class="conf-num">04</span><p>Proyeksi ATH 2029 punya keyakinan lebih rendah karena bergantung pada estimasi Halving V yang sendiri masih bersifat estimasi, ditambah jarak waktu proyeksi yang jauh (3+ tahun ke depan).</p></div>
+    </div>
+
+    <div class="disclaimer reveal">
+      <strong>Pernyataan wajib.</strong> Kinerja historis Bitcoin tidak menjamin dan tidak dapat dijadikan jaminan atas hasil di masa depan. Seluruh angka, tanggal, dan proyeksi dalam laporan ini disusun murni untuk tujuan analisis dan edukasi berbasis pola data historis yang telah diverifikasi. Faktor tak terduga — regulasi, krisis makroekonomi, kegagalan infrastruktur pasar, perubahan struktural adopsi — dapat menyebabkan realisasi aktual menyimpang signifikan dari proyeksi di atas. Laporan ini bukan nasihat keuangan atau rekomendasi investasi.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="sec-num">Referensi Data</div>
+    <p style="max-width:100%;">Data disusun dan disilangkan dari sumber berikut. Ketika sumber berbeda, laporan ini mencantumkan rentang dan menjelaskan pilihan angka utamanya di bagian metodologi dan catatan tiap peristiwa.</p>
+    <div class="ref-list">
+      mempool.space (block explorer) · StatMuse Money · CoinDesk Bitcoin Price Index · CoinGecko Research · LSEG (FTSE Russell) Research · Bitcoin Magazine · CoinMarketCap Academy · Bitcoin Learning Academy · Bitbo.io · Grayscale Research · WisdomTree · Caleb & Brown / Counter Flow Research · TradeThatSwing · CoinWarz · Newhedge · CryptoRank.io
+    </div>
+    <div class="foot-meta">
+      <span>Disusun oleh Indra Pri Pambudi · 6 Juli 2026</span>
+      <span>n=4 siklus penuh · bukan nasihat keuangan</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+    els.forEach(el=>io.observe(el));
+  } else {
+    els.forEach(el=>el.classList.add('in'));
+  }
+</script>
+
+</body>
+</html>
